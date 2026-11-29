@@ -1,0 +1,34 @@
+# Virtual environments
+/.venv/
+/venv/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+/build/
+/dist/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.coverage
+/htmlcov/
+
+# Local workspaces and data
+/.memnexia/
+/workspace/
+/workspaces/
+/data/
+*.sqlite
+*.sqlite3
+*.db
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
