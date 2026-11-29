@@ -15,6 +15,17 @@
 5. [知識成長・評価・開発計画](05-development-plan.md)
 6. [全体レビュー・未決事項](06-design-review.md)
 
+## MVP詳細契約（Phase 0B）
+
+7. [中核データ契約](07-mvp-data-contract.md)
+8. [保存・改訂・索引契約](08-mvp-storage-contract.md)
+9. [検索・取得契約](09-mvp-retrieval-contract.md)
+10. [FX Adapter・データ変換](10-mvp-fx-adapter-contract.md)
+11. [Phase 1実装計画・受入条件](11-phase1-implementation-plan.md)
+12. [Phase 0B横断レビュー・実装前整理](12-phase0b-review.md)
+
+Phase 1のScopeは11、補正は12を優先する。設計レビュー済み草案であり、ライセンス決定と実装開始承認は未完了。
+
 ## 参考製品
 
 - [OpenViking](https://github.com/volcengine/OpenViking): 段階的詳細度、幅優先の予算配分、カテゴリ別候補取得。特に `openviking/retrieve/context_assembler/{budget,tiers,pipeline,params,gather,render}.py`。
