@@ -1,6 +1,6 @@
 # 11 Phase 1実装計画・受入条件 — Phase 0B-5
 
-状態: DRAFT / 実装計画案。Phase 0Bの最終レビュー前であり、実装開始承認ではない。
+状態: REVIEWED DRAFT / 実装計画案。Phase 0Bの最終レビュー済み（12の補正を適用）。実装開始承認ではない。
 前提: 07〜10のMVP詳細契約。AGENTS.mdの運用制約を維持する。
 
 ## 1. 目的・Scope
@@ -59,7 +59,7 @@ Python requires-pythonは初期の対応範囲である >=3.14,<3.15 とし、.p
 
 第三者依存のPython 3.14/Windows互換性は未検証。Phase 1開始時にuvで解決し、importと実際の利用を確認してlockする。特定版を根拠なく固定しない。依存の重大な互換性問題があればその箇所を報告し、必要最小限の代替を判断する。Tokenizer、Embedding、ORM、CLIフレームワークは追加しない。Pydanticは07の未知属性方針に従い黙ってフィールドを破棄しない。Markdown解析は原文を保持し、書き込み時にレンダリング済みHTMLへ変換しない。
 
-Git除外には.venv、Python/pytest/Ruff/mypyキャッシュ、ビルド成果物と既定のローカルworkspace/等を含める。実Workspaceはrepo外を推奨し、実データの誤登録を防ぐ。lockfileは追跡する。ライセンスは0B-6でユーザー決定まで未設定、公開配布しない。
+Git除外には.venv、Python/pytest/Ruff/mypyキャッシュ、ビルド成果物と既定のローカルworkspace/等を含める。実Workspaceはrepo外を推奨し、実データの誤登録を防ぐ。lockfileは追跡する。ライセンスはMIT。パッケージメタデータにはMITを設定し、LICENSEを同梱する。公開パッケージ配布は非対象。
 
 ## 3. 公開APIの最小形
 
@@ -97,4 +97,4 @@ IDは確認内容の整理用であり個別Gateや形式的Qualificationを作�
 
 ## 6. 次Phaseへの引継ぎ
 
-Phase 1後は汎用Coreの完成度向上を目的とする機能追加を先行せず、Phase 2のFX Adapter、少数の許可済み実Finding取込、search/read Tool利用へ進む。既存のDevelopment研究ループへの正規接続は10の段階設計に従う。実Agent/実研究の実行Scope・Budgetはその時点で確認する。Phase 0B-6では07〜11を横断レビューし、矛盾・不必要な制御・実装Scopeを整理し、ライセンスをユーザー判断に付す。Phase 1実装開始は未承認。
+Phase 1後は汎用Coreの完成度向上を目的とする機能追加を先行せず、Phase 2のFX Adapter、少数の許可済み実Finding取込、search/read Tool利用へ進む。既存のDevelopment研究ループへの正規接続は10の段階設計に従う。実Agent/実研究の実行Scope・Budgetはその時点で確認する。Phase 0B-6で07〜11の横断レビューを完了し、ユーザー判断によりMITを採用した。12の補正を適用する。Phase 1実装開始は未承認。
