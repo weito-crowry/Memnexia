@@ -2,7 +2,7 @@
 
 ## 目的と現在段階
 
-MemnexiaはLLM向けの汎用外部記憶・知識アクセスエンジンである。現在は基本設計段階。設計文書は [docs/design/README.md](docs/design/README.md) を起点とする。DRAFTの記述を凍結済み実装契約とみなさず、対象Scopeと受入条件が明示された作業のみ実施する。
+MemnexiaはLLM向けの汎用外部記憶・知識アクセスエンジンである。現在はPhase 0B詳細設計・レビュー完了、Phase 1実装開始前。設計文書は [docs/design/README.md](docs/design/README.md) を起点とする。DRAFTの記述を凍結済み実装契約とみなさず、対象Scopeと受入条件が明示された作業のみ実施する。
 
 最初の実用化目標は、少量の既存知識を保存・検索し、実Agentが能動取得して判断に利用し、新しい知識を蓄積して次のAgentへ引き継げること。全機能の完成、形式的Gateや大規模な周辺基盤の整備を成果としない。
 
@@ -40,4 +40,4 @@ Codexは単一エージェントで順次作業する。サブエージェント
 
 ## 参考製品・ライセンス
 
-OpenViking、Basic Memory、Hindsightの設計思想を参照する。ライセンス条件を確認せず製品コードをコピーしない。本リポジトリのライセンスは未決定であり、公開されていることを自由利用の許諾とみなさない。
+OpenViking、Basic Memory、Hindsightの設計思想を参照する。ライセンス条件を確認せず製品コードをコピーしない。本リポジトリは [MIT License](LICENSE) を採用する。利用側の研究データ・Workspaceの内容には自動適用しない。
