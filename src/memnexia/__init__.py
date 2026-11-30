@@ -1,1 +1,55 @@
-"""Memnexia package."""
+"""Local Markdown knowledge workspace and retrieval library."""
+
+from memnexia.errors import (
+    BudgetTooSmallError,
+    ConflictError,
+    DocumentError,
+    ExternalChangeError,
+    IndexUnavailableError,
+    InputError,
+    MemnexiaError,
+    NotFoundError,
+    ReferentialIntegrityError,
+    UnsupportedSchemaError,
+    WorkspaceError,
+)
+from memnexia.models import (
+    ErrorInfo,
+    ExternalRef,
+    ItemInput,
+    ReadResult,
+    RebuildResult,
+    Relation,
+    SearchHit,
+    SearchResult,
+    SourceInput,
+    SourceReference,
+    WriteResult,
+)
+from memnexia.workspace import Workspace
+
+__all__ = [
+    "BudgetTooSmallError",
+    "ConflictError",
+    "DocumentError",
+    "ErrorInfo",
+    "ExternalChangeError",
+    "ExternalRef",
+    "IndexUnavailableError",
+    "InputError",
+    "ItemInput",
+    "MemnexiaError",
+    "NotFoundError",
+    "ReadResult",
+    "ReferentialIntegrityError",
+    "Relation",
+    "RebuildResult",
+    "SearchHit",
+    "SearchResult",
+    "SourceInput",
+    "SourceReference",
+    "UnsupportedSchemaError",
+    "Workspace",
+    "WorkspaceError",
+    "WriteResult",
+]
