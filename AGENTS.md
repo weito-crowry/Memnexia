@@ -2,7 +2,7 @@
 
 ## 目的と現在段階
 
-MemnexiaはLLM向けの汎用外部記憶・知識アクセスエンジンである。現在はPhase 0B詳細設計・レビュー完了、Phase 1実装開始前。設計文書は [docs/design/README.md](docs/design/README.md) を起点とする。DRAFTの記述を凍結済み実装契約とみなさず、対象Scopeと受入条件が明示された作業のみ実施する。Phase 1の実装範囲は [11-phase1-implementation-plan.md](docs/design/11-phase1-implementation-plan.md)、契約補正は [12-phase0b-review.md](docs/design/12-phase0b-review.md) を優先する。
+MemnexiaはLLM向けの汎用外部記憶・知識アクセスエンジンである。現在はPhase 1のCore実装、Phase 2のFX-LLM接続と実モデル取得、Phase 3の自動知識蓄積まで実証済み。実研究AgentのMemnexia経由の自発的な知識継承は未実証であり、Phase 4の評価では既存コンテキスト圧縮の費用対効果が不足したため追加実装を保留する。最新状況は [docs/design/README.md](docs/design/README.md) の実用化評価を参照する。設計文書は [docs/design/README.md](docs/design/README.md) を起点とする。DRAFTの記述を凍結済み実装契約とみなさず、対象Scopeと受入条件が明示された作業のみ実施する。Phase 1の実装範囲は [11-phase1-implementation-plan.md](docs/design/11-phase1-implementation-plan.md)、契約補正は [12-phase0b-review.md](docs/design/12-phase0b-review.md) を優先する。
 
 最初の実用化目標は、少量の既存知識を保存・検索し、実Agentが能動取得して判断に利用し、新しい知識を蓄積して次のAgentへ引き継げること。全機能の完成、形式的Gateや大規模な周辺基盤の整備を成果としない。
 
