@@ -9,9 +9,10 @@ uv run ruff format --check .
 uv run mypy
 uv run pytest --version
 uv run pytest
+uv run python -c "import memnexia"
 ```
 
-現在はテストをまだ追加していません。`uv run pytest --version` はpytestの導入確認、`uv run pytest` はテスト追加後に実行します。
+`uv run pytest --version` はpytestの導入確認です。`uv run pytest` は `tmp_path` と架空データを使う関連テスト一式を実行します。READMEの例も一時Workspaceで実行できます。
 
 ## Pythonファイルのサイズ確認
 
