@@ -153,7 +153,9 @@ def _result(
             total_matches=total,
             has_more=total > len(hits),
             omitted_count=max(0, total - len(hits)),
-            index_state="stale" if error else "current",
+            index_state=(
+                "stale" if error is not None and error.code != "budget_too_small" else "current"
+            ),
         ),
         budget=BudgetInfo(max_tokens=max_tokens, estimated_tokens=0, limited=limited),
         error=error,
@@ -245,7 +247,10 @@ def search_items(
         ]
         return _result(hits, total, None, limited=False)
     if not selected:
-        return _result([], total, max_tokens, limited=False)
+        empty_result = _result([], total, max_tokens, limited=False)
+        if not _fits(empty_result, max_tokens):
+            return _result([], total, max_tokens, limited=True)
+        return empty_result
 
     reference_hits: list[SearchHit] = []
     for position, candidate in enumerate(selected, 1):
@@ -277,7 +282,7 @@ def search_items(
         if _fits(trial, max_tokens):
             hits = trial_hits
 
-    if hits[0].detail == "reference":
+    if not any(hit.detail == "overview" for hit in hits):
         top = _hit(selected[0], 1, "overview")
         trial_hits = [top]
         trial = _result(trial_hits, total, max_tokens, limited=True)

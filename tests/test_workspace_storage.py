@@ -6,6 +6,7 @@ import pytest
 
 from memnexia import (
     ConflictError,
+    ExternalChangeError,
     ExternalRef,
     IndexUnavailableError,
     ItemInput,
@@ -16,6 +17,7 @@ from memnexia import (
     Workspace,
     WorkspaceError,
 )
+from memnexia.storage import WorkspaceStorage
 
 
 def body(statement: str = "Initial fictional statement.") -> str:
@@ -90,6 +92,52 @@ def test_source_identity_uses_canonical_scan_when_index_lookup_fails(tmp_path, m
     assert repeated.id == created.id
     assert repeated.outcome == "unchanged"
     assert repeated.index_state == "stale"
+
+
+def test_clean_source_index_avoids_markdown_scans_and_reports_missing_source(tmp_path, monkeypatch):
+    root = tmp_path / "workspace"
+    workspace = Workspace.init(root)
+    created = workspace.create_source(source_content())
+
+    def fail_scan(self):
+        raise AssertionError("clean Source lookup must not scan Markdown")
+
+    monkeypatch.setattr(WorkspaceStorage, "scan_current", fail_scan)
+    monkeypatch.setattr(WorkspaceStorage, "scan_current_sources", fail_scan)
+    repeated = workspace.create_source(source_content())
+    assert repeated.id == created.id
+    assert repeated.outcome == "unchanged"
+
+    (root / "sources" / f"{created.id}.md").unlink()
+    with pytest.raises(ExternalChangeError, match="missing from canonical Markdown"):
+        workspace.create_source(source_content())
+
+
+def test_dirty_source_index_falls_back_to_source_scan_without_duplicates(tmp_path, monkeypatch):
+    root = tmp_path / "workspace"
+    workspace = Workspace.init(root)
+    created = workspace.create_source(source_content())
+    (root / ".index" / "dirty").write_text("rebuild required\n", encoding="utf-8")
+    original_scan = WorkspaceStorage.scan_current_sources
+    scans = 0
+
+    def track_source_scan(storage):
+        nonlocal scans
+        scans += 1
+        return original_scan(storage)
+
+    def fail_all_document_scan(self):
+        raise AssertionError("Source lookup must not parse Items")
+
+    monkeypatch.setattr(WorkspaceStorage, "scan_current", fail_all_document_scan)
+    monkeypatch.setattr(WorkspaceStorage, "scan_current_sources", track_source_scan)
+    repeated = workspace.create_source(source_content())
+
+    assert repeated.id == created.id
+    assert repeated.outcome == "unchanged"
+    assert repeated.index_state == "stale"
+    assert scans == 1
+    assert len(list((root / "sources").glob("*.md"))) == 1
 
 
 def test_revision_checksum_noop_and_history_preserve_original_bytes(tmp_path):

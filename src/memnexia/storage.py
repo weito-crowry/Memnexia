@@ -142,6 +142,14 @@ class WorkspaceStorage:
                 files.append(stored)
         return sorted(files, key=lambda stored: stored.document.id)
 
+    def scan_current_sources(self) -> list[StoredFile]:
+        """Read current Sources only, for external-key lookup without parsing Items."""
+        files = []
+        for path in sorted((self.root / "sources").glob("*.md")):
+            stored = self._stored_file(path, "source", True)
+            files.append(stored)
+        return files
+
     def has_any_version(self, kind: Kind, identifier: str) -> bool:
         if self.current_path(kind, identifier).exists():
             return True

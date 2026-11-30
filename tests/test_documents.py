@@ -98,6 +98,32 @@ def test_reserved_sections_are_top_level_unique_and_not_fence_contents(tmp_path)
         )
 
 
+def test_setext_sections_exclude_underline_and_preserve_unicode_separator(tmp_path):
+    workspace = Workspace.init(tmp_path / "workspace")
+    body = (
+        "Statement\n---------\nA valid statement.\n\n"
+        "Scope\n-----\nSynthetic scope.\n\n"
+        "Limitations\n-----------\nNo external data.\n\n"
+        "Notes\n-----\nfirst\u2028second\n"
+    )
+    created = workspace.create_item({"title": "Setext headings", "body": body})
+
+    result = workspace.read(created.id, detail="sections", sections=["Notes"])
+    assert result.content["sections"] == {
+        "Statement": "A valid statement.",
+        "Scope": "Synthetic scope.",
+        "Limitations": "No external data.",
+        "Notes": ["first\u2028second"],
+    }
+    assert workspace.read(created.id).content["body"] == body
+
+    empty_statement = (
+        "Statement\n---------\n\nScope\n-----\nA scope.\n\nLimitations\n-----------\nNone.\n"
+    )
+    with pytest.raises(DocumentError, match="Statement"):
+        workspace.create_item({"title": "Empty setext statement", "body": empty_statement})
+
+
 def test_unknown_schema_duplicate_yaml_and_unknown_frontmatter_are_reported(tmp_path):
     workspace = Workspace.init(tmp_path / "workspace")
     created = workspace.create_item({"title": "Canonical", "body": item_body()})

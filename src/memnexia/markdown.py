@@ -78,20 +78,20 @@ def _heading_name(inline: Any) -> str:
 def extract_sections(body: str) -> list[tuple[str, str]]:
     """Return top-level H2 names and their raw Markdown body in document order."""
     normalized = normalize_newlines(body)
-    lines = normalized.splitlines()
-    headings: list[tuple[int, str]] = []
+    lines = normalized.split("\n")
+    headings: list[tuple[int, int, str]] = []
     tokens = _MARKDOWN.parse(normalized)
     for index, token in enumerate(tokens):
         if token.type != "heading_open" or token.tag != "h2" or token.level != 0:
             continue
         inline = tokens[index + 1]
         if inline.type == "inline" and token.map is not None:
-            headings.append((token.map[0], _heading_name(inline)))
+            headings.append((token.map[0], token.map[1], _heading_name(inline)))
 
     sections = []
-    for index, (line_start, name) in enumerate(headings):
-        line_end = headings[index + 1][0] if index + 1 < len(headings) else len(lines)
-        section_body = "\n".join(lines[line_start + 1 : line_end]).strip()
+    for index, (_, heading_end, name) in enumerate(headings):
+        section_end = headings[index + 1][0] if index + 1 < len(headings) else len(lines)
+        section_body = "\n".join(lines[heading_end:section_end]).strip()
         sections.append((name, section_body))
     return sections
 

@@ -166,7 +166,40 @@ def test_read_and_search_budget_downgrade_and_too_small_result(tmp_path):
     small_search = workspace.search("Needle", max_tokens=1)
     assert small_search.status == "error"
     assert small_search.error.code == "budget_too_small"
+    assert small_search.retrieval.index_state == "current"
     limited_search = workspace.search("Needle", max_tokens=300)
     assert limited_search.status == "ok"
     assert limited_search.items[0].detail == "reference"
     assert limited_search.budget.estimated_tokens <= limited_search.budget.max_tokens
+
+    empty_search = workspace.search("absent-token", max_tokens=1)
+    assert empty_search.status == "ok"
+    assert empty_search.items == []
+    assert empty_search.retrieval.total_matches == 0
+    assert empty_search.retrieval.index_state == "current"
+    assert empty_search.budget.limited is True
+
+
+def test_search_keeps_lower_overview_when_only_it_fits_with_top_reference(tmp_path):
+    workspace = Workspace.init(tmp_path / "workspace")
+    top = add_item(
+        workspace,
+        1,
+        title="shared",
+        statement="shared " + "long-context " * 140,
+    )
+    lower = add_item(
+        workspace,
+        2,
+        title="lower",
+        statement="shared small fixture.",
+    )
+
+    result = workspace.search("shared", limit=2, max_tokens=900)
+
+    assert result.status == "ok"
+    assert [(hit.id, hit.detail) for hit in result.items] == [
+        (top, "reference"),
+        (lower, "overview"),
+    ]
+    assert result.budget.estimated_tokens <= result.budget.max_tokens

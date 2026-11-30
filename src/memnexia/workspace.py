@@ -21,6 +21,7 @@ from memnexia.errors import (
     IndexUnavailableError,
     InputError,
     MemnexiaError,
+    NotFoundError,
     ReferentialIntegrityError,
     WorkspaceError,
 )
@@ -376,25 +377,62 @@ class Workspace:
             source.external_ref.kind,
             source.external_ref.id,
         )
+        dirty = (self.root / ".index" / "dirty").exists()
+        index_usable = index.is_usable(self.root)
+        normal_index = self._index_state == "current" and not dirty and index_usable
+        fallback_scan = not normal_index
+        lookup_failed = False
         matched: StoredFile | None = None
-        for stored in self._storage.scan_current():
-            if isinstance(stored.document, SourceDocument) and _source_key(stored.document) == key:
-                if matched is not None:
-                    raise ReferentialIntegrityError(
-                        "duplicate Source external key in canonical files"
-                    )
-                matched = stored
         indexed_source_id = None
-        if index.is_usable(self.root):
+        if normal_index:
             try:
                 indexed_source_id = index.source_for_key(self.root, key)
             except IndexUnavailableError as exc:
                 self._index_state = "stale"
                 self._diagnostics = (str(exc),)
+                fallback_scan = True
+                lookup_failed = True
+            else:
+                if indexed_source_id is not None:
+                    try:
+                        matched = self._storage.read(indexed_source_id)
+                    except NotFoundError as exc:
+                        raise ExternalChangeError(
+                            f"indexed Source {indexed_source_id} is missing from canonical Markdown"
+                        ) from exc
+                    if not isinstance(matched.document, SourceDocument):
+                        raise ExternalChangeError(
+                            f"indexed Source identity resolves to a non-Source: {indexed_source_id}"
+                        )
+                    if _source_key(matched.document) != key:
+                        raise ExternalChangeError(
+                            f"indexed Source external key disagrees with Markdown: {indexed_source_id}"
+                        )
+        if fallback_scan:
+            matched_sources = [
+                stored
+                for stored in self._storage.scan_current_sources()
+                if isinstance(stored.document, SourceDocument)
+                and _source_key(stored.document) == key
+            ]
+            if len(matched_sources) > 1:
+                raise ReferentialIntegrityError("duplicate Source external key in canonical files")
+            matched = matched_sources[0] if matched_sources else None
+            if index_usable and not lookup_failed:
+                try:
+                    indexed_source_id = index.source_for_key(self.root, key)
+                except IndexUnavailableError as exc:
+                    self._index_state = "stale"
+                    self._diagnostics = (str(exc),)
+            if indexed_source_id is not None:
+                if matched is None:
+                    raise ExternalChangeError(
+                        f"indexed Source {indexed_source_id} is missing from canonical Markdown"
+                    )
+                if matched.document.id != indexed_source_id:
+                    raise ExternalChangeError("Source external key disagrees with the index")
         if matched is not None:
             self._assert_index_matches(matched)
-            if indexed_source_id is not None and indexed_source_id != matched.document.id:
-                raise ExternalChangeError("Source external key disagrees with the index")
             if id is not None and id != matched.document.id:
                 raise ConflictError("explicit Source ID conflicts with the existing external key")
             if _canonical_content(source) == _canonical_content(matched.document):
